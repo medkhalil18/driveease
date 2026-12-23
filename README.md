@@ -74,7 +74,7 @@ A full-stack car rental web application built with Next.js, PostgreSQL, and Driz
 
 6. **Seed the database** (optional)
    
-   Visit `http://localhost:3000` - the app will auto-seed on first load, or manually:
+   Seed manually in development (the seed endpoint is disabled outside development):
    ```bash
    curl -X POST http://localhost:3000/api/seed
    ```
@@ -151,10 +151,7 @@ npx drizzle-kit push
 
 #### 5. Seed Production Database
 
-Visit your deployed app and it will auto-seed, or:
-```bash
-curl -X POST https://your-app.vercel.app/api/seed
-```
+The public seed endpoint is disabled in production. Create your production administrator and fleet through a controlled database setup; do not use the demo accounts.
 
 ## Project Structure
 

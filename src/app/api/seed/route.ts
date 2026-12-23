@@ -5,6 +5,10 @@ import { hashPassword } from "@/lib/auth";
 import { eq } from "drizzle-orm";
 
 export async function POST() {
+  if (process.env.NODE_ENV !== "development") {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   try {
     // Check if already seeded
     const existingUsers = await db.select().from(users).limit(1);

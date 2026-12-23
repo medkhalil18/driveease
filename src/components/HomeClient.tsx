@@ -22,19 +22,13 @@ interface Car {
 
 export default function HomeClient() {
   const [featuredCars, setFeaturedCars] = useState<Car[]>([]);
-  const [seeded, setSeeded] = useState(false);
   const [location, setLocation] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const router = useRouter();
 
   useEffect(() => {
-    // Seed DB then fetch featured cars
-    fetch("/api/seed", { method: "POST" })
-      .then(() => {
-        setSeeded(true);
-        return fetch("/api/cars?limit=4");
-      })
+    fetch("/api/cars?limit=4")
       .then((res) => res.json())
       .then((data) => {
         if (data.cars) setFeaturedCars(data.cars.slice(0, 4));

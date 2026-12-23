@@ -133,7 +133,7 @@ git push -u origin main
 
 #### 4. Push Database Schema to Supabase
 
-After deployment, push the schema to your Supabase database:
+Vercel runs `npm run db:migrate` before building the app. Committed Drizzle migrations create the schema without demo users. For local development, you can also push the schema:
 
 ```bash
 # Set your Supabase DATABASE_URL locally

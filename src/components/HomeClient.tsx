@@ -335,20 +335,7 @@ export default function HomeClient() {
         </div>
       </section>
 
-      {/* Test Credentials Banner */}
-      <section className="bg-amber-50 border-t border-amber-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm">
-            <span className="font-semibold text-amber-800">🔑 Demo Accounts:</span>
-            <span className="text-amber-700">
-              Admin: <code className="bg-amber-100 px-1.5 py-0.5 rounded">admin@carrental.com</code> / <code className="bg-amber-100 px-1.5 py-0.5 rounded">admin123</code>
-            </span>
-            <span className="text-amber-700">
-              Customer: <code className="bg-amber-100 px-1.5 py-0.5 rounded">john@example.com</code> / <code className="bg-amber-100 px-1.5 py-0.5 rounded">user123</code>
-            </span>
-          </div>
-        </div>
-      </section>
+
     </main>
   );
 }

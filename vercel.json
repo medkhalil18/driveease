@@ -2,5 +2,6 @@
   "framework": "nextjs",
   "regions": [
     "iad1"
-  ]
+  ],
+  "buildCommand": "npm run vercel-build"
 }

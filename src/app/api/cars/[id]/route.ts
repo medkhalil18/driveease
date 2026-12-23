@@ -1,3 +1,5 @@
+import { carUpdateSchema } from "@/lib/car-validation";
+import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { cars, reviews, users, bookings } from "@/db/schema";
@@ -18,7 +20,7 @@ export async function GET(
       .where(eq(cars.id, carId))
       .limit(1);
 
-    if (!car) {
+    if (!car || (!car.available && (await getSession())?.role !== "admin")) {
       return NextResponse.json({ error: "Car not found" }, { status: 404 });
     }
 
@@ -84,38 +86,23 @@ export async function PUT(
 
     const { id } = await params;
     const carId = parseInt(id);
-    const body = await request.json();
-
-    const updateData: Record<string, unknown> = {};
-    const allowedFields = [
-      "make", "model", "year", "type", "transmission", "fuel",
-      "seats", "pricePerDay", "imageUrl", "description", "location",
-      "available", "color", "mileage", "licensePlate",
-    ];
-
-    for (const field of allowedFields) {
-      if (body[field] !== undefined) {
-        updateData[field] = body[field];
-      }
-    }
-
-    if (body.features) {
-      updateData.features = JSON.stringify(body.features);
-    }
-    if (body.images) {
-      updateData.images = JSON.stringify(body.images);
-    }
-
-    updateData.updatedAt = new Date();
-
-    const [car] = await db
-      .update(cars)
-      .set(updateData)
-      .where(eq(cars.id, carId))
-      .returning();
+    if (!Number.isInteger(carId) || carId <= 0) return NextResponse.json({ error: "Invalid car ID" }, { status: 400 });
+    const data = carUpdateSchema.parse(await request.json());
+    const { features, images, ...fields } = data;
+    const [car] = await db.update(cars).set({
+      ...fields,
+      ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl || null } : {}),
+      ...(features !== undefined ? { features: JSON.stringify(features) } : {}),
+      ...(images !== undefined ? { images: JSON.stringify(images) } : {}),
+      updatedAt: new Date(),
+    }).where(eq(cars.id, carId)).returning();
+    if (!car) return NextResponse.json({ error: "Car not found" }, { status: 404 });
 
     return NextResponse.json({ car });
   } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json({ error: error.issues.map(issue => `${issue.path.join(".")}: ${issue.message}`).join("; ") }, { status: 400 });
+    }
     console.error("Car update error:", error);
     return NextResponse.json(
       { error: "Failed to update car" },

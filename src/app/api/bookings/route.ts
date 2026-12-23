@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { bookings, cars, coupons } from "@/db/schema";
+import { bookings, cars, coupons, users } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { eq, and, not, lte, gte, desc } from "drizzle-orm";
 import { daysBetween } from "@/lib/utils";
@@ -46,9 +46,15 @@ export async function GET(request: NextRequest) {
         carImageUrl: cars.imageUrl,
         carPricePerDay: cars.pricePerDay,
         userId: bookings.userId,
+        ...(session.role === "admin" ? {
+          userFirstName: users.firstName,
+          userLastName: users.lastName,
+          userEmail: users.email,
+        } : {}),
       })
       .from(bookings)
       .innerJoin(cars, eq(bookings.carId, cars.id))
+      .innerJoin(users, eq(bookings.userId, users.id))
       .where(conditions.length > 0 ? and(...conditions) : undefined)
       .orderBy(desc(bookings.createdAt));
 
@@ -67,6 +73,10 @@ export async function POST(request: NextRequest) {
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+    }
+
+    if (session.role === "admin") {
+      return NextResponse.json({ error: "Reservations are for customer accounts. Manage bookings in the admin dashboard." }, { status: 403 });
     }
 
     const body = await request.json();

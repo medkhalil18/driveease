@@ -40,6 +40,7 @@ interface BookedDate {
 }
 
 export default function CarDetailClient({ carId }: { carId: string }) {
+  const [isAdmin, setIsAdmin] = useState(false);
   const [car, setCar] = useState<Car | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [bookedDates, setBookedDates] = useState<BookedDate[]>([]);
@@ -59,6 +60,7 @@ export default function CarDetailClient({ carId }: { carId: string }) {
   const today = new Date().toISOString().split("T")[0];
 
   useEffect(() => {
+    fetch("/api/auth/me").then(res => res.json()).then(data => setIsAdmin(data.user?.role === "admin")).catch(() => {});
     fetch(`/api/cars/${carId}`)
       .then((res) => res.json())
       .then((data) => {
@@ -334,7 +336,11 @@ export default function CarDetailClient({ carId }: { carId: string }) {
         </div>
 
         {/* Booking Sidebar */}
-        <div className="lg:col-span-1">
+        {isAdmin ? <aside className="rounded-2xl border border-gray-200 bg-gray-50 p-6 h-fit">
+          <h2 className="text-xl font-bold text-gray-900">Manage this vehicle</h2>
+          <p className="mt-3 text-gray-600">Update specifications, pricing, and availability in your fleet dashboard. Reservations are made through customer accounts.</p>
+          <Link href="/admin?tab=cars" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-primary-600 px-5 py-2.5 font-semibold text-white hover:bg-primary-700">Manage fleet</Link>
+        </aside> : <div className="lg:col-span-1">
           <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sticky top-24">
             <div className="text-center mb-6">
               <span className="text-3xl font-bold text-primary-600">
@@ -463,7 +469,7 @@ export default function CarDetailClient({ carId }: { carId: string }) {
             </button>
 
             <p className="text-xs text-gray-400 text-center mt-3">
-              Free cancellation up to 24 hours before pick-up
+              Manage your reservation from My Bookings
             </p>
 
             {/* Booked dates warning */}
@@ -480,7 +486,7 @@ export default function CarDetailClient({ carId }: { carId: string }) {
               </div>
             )}
           </div>
-        </div>
+        </div>}
       </div>
     </main>
   );

@@ -1,3 +1,5 @@
+import { carSchema, fuelTypes } from "@/lib/car-validation";
+import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { cars, bookings } from "@/db/schema";
@@ -9,6 +11,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const location = searchParams.get("location");
     const type = searchParams.get("type");
+    const fuel = searchParams.get("fuel");
     const minPrice = searchParams.get("minPrice");
     const maxPrice = searchParams.get("maxPrice");
     const startDate = searchParams.get("startDate");
@@ -24,6 +27,11 @@ export async function GET(request: NextRequest) {
 
     if (type) {
       conditions.push(eq(cars.type, type as "sedan" | "suv" | "sports" | "luxury" | "compact" | "van" | "truck" | "convertible"));
+    }
+
+    if (fuel) {
+      if (!fuelTypes.includes(fuel as typeof fuelTypes[number])) return NextResponse.json({ error: "Invalid fuel filter" }, { status: 400 });
+      conditions.push(eq(cars.fuel, fuel as typeof fuelTypes[number]));
     }
 
     if (minPrice) {
@@ -87,34 +95,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
-    const body = await request.json();
-
-    const [car] = await db
-      .insert(cars)
-      .values({
-        make: body.make,
-        model: body.model,
-        year: body.year,
-        type: body.type,
-        transmission: body.transmission || "automatic",
-        fuel: body.fuel || "gasoline",
-        seats: body.seats || 5,
-        pricePerDay: body.pricePerDay,
-        imageUrl: body.imageUrl || null,
-        images: body.images ? JSON.stringify(body.images) : null,
-        description: body.description || null,
-        features: body.features ? JSON.stringify(body.features) : null,
-        location: body.location,
-        latitude: body.latitude || null,
-        longitude: body.longitude || null,
-        color: body.color || null,
-        mileage: body.mileage || null,
-        licensePlate: body.licensePlate || null,
-      })
-      .returning();
+    const data = carSchema.parse(await request.json());
+    const [car] = await db.insert(cars).values({
+      ...data,
+      imageUrl: data.imageUrl || null,
+      features: JSON.stringify(data.features ?? []),
+      images: JSON.stringify(data.images ?? []),
+    }).returning();
 
     return NextResponse.json({ car }, { status: 201 });
   } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json({ error: error.issues.map(issue => `${issue.path.join(".")}: ${issue.message}`).join("; ") }, { status: 400 });
+    }
     console.error("Car create error:", error);
     return NextResponse.json(
       { error: "Failed to create car" },

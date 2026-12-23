@@ -1,6 +1,9 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
+import { db } from "@/db";
+import { users } from "@/db/schema";
+import { eq } from "drizzle-orm";
 
 const JWT_SECRET = process.env.JWT_SECRET || "car-rental-secret-key-2024";
 
@@ -37,5 +40,9 @@ export async function getSession(): Promise<JwtPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
   if (!token) return null;
-  return verifyToken(token);
+  const payload = verifyToken(token);
+  if (!payload) return null;
+  const [user] = await db.select({ userId: users.id, email: users.email, role: users.role })
+    .from(users).where(eq(users.id, payload.userId)).limit(1);
+  return user ?? null;
 }

@@ -104,13 +104,6 @@ export default function LoginClient() {
           </div>
         </div>
 
-        <div className="mt-6 bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm">
-          <p className="font-semibold text-amber-800 mb-2">🔑 Demo Credentials:</p>
-          <div className="space-y-1 text-amber-700">
-            <p>Admin: <code className="bg-amber-100 px-1 rounded">admin@carrental.com</code> / <code className="bg-amber-100 px-1 rounded">admin123</code></p>
-            <p>Customer: <code className="bg-amber-100 px-1 rounded">john@example.com</code> / <code className="bg-amber-100 px-1 rounded">user123</code></p>
-          </div>
-        </div>
       </div>
     </main>
   );

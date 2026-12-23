@@ -22,6 +22,7 @@ interface Car {
 
 export default function HomeClient() {
   const [featuredCars, setFeaturedCars] = useState<Car[]>([]);
+  const [fleetCount, setFleetCount] = useState<number | null>(null);
   const [location, setLocation] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -31,7 +32,7 @@ export default function HomeClient() {
     fetch("/api/cars?limit=4")
       .then((res) => res.json())
       .then((data) => {
-        if (data.cars) setFeaturedCars(data.cars.slice(0, 4));
+        if (data.cars) { setFeaturedCars(data.cars.slice(0, 4)); setFleetCount(data.cars.length); }
       })
       .catch(() => {});
   }, []);
@@ -150,10 +151,10 @@ export default function HomeClient() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {[
-            { value: "500+", label: "Cars Available", icon: "🚗" },
-            { value: "10K+", label: "Happy Customers", icon: "😊" },
-            { value: "50+", label: "Locations", icon: "📍" },
-            { value: "24/7", label: "Support", icon: "💬" },
+            { value: fleetCount ?? "—", label: "Vehicles available", icon: "🚗" },
+            { value: "Online", label: "Reservation management", icon: "😊" },
+            { value: "Flexible", label: "Date selection", icon: "📍" },
+            { value: "Clear", label: "Vehicle details", icon: "💬" },
           ].map((stat) => (
             <div key={stat.label} className="text-center p-6 bg-white rounded-xl shadow-sm border border-gray-100">
               <div className="text-3xl mb-2">{stat.icon}</div>
@@ -172,7 +173,7 @@ export default function HomeClient() {
           {carTypes.map((type) => (
             <Link
               key={type.name}
-              href={`/cars?type=${type.name.toLowerCase()}`}
+              href={type.name === "Electric" ? "/cars?fuel=electric" : `/cars?type=${type.name.toLowerCase()}`}
               className="group p-6 bg-white rounded-xl shadow-sm border border-gray-100 hover:border-primary-200 hover:shadow-md transition-all text-center"
             >
               <div className="text-4xl mb-3 group-hover:scale-110 transition-transform">{type.icon}</div>
@@ -257,7 +258,7 @@ export default function HomeClient() {
             </div>
           ) : (
             <div className="text-center py-12 text-gray-400">
-              <div className="animate-pulse-slow">Loading featured cars...</div>
+              <div className="animate-pulse-slow">{fleetCount === null ? "Loading featured cars…" : "No vehicles available yet."}</div>
             </div>
           )}
 
@@ -286,7 +287,7 @@ export default function HomeClient() {
             },
             {
               step: "2",
-              title: "Book & Pay",
+              title: "Reserve Your Car",
               desc: "Select your dates, review the price, and confirm your booking securely.",
               icon: "💳",
             },
@@ -316,7 +317,7 @@ export default function HomeClient() {
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold mb-4">Ready to Hit the Road?</h2>
           <p className="text-primary-100 text-lg mb-8">
-            Sign up now and get 10% off your first booking with code <strong>WELCOME10</strong>
+            Create an account to reserve a car and manage your rentals.
           </p>
           <div className="flex justify-center gap-4">
             <Link

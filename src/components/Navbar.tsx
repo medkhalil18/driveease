@@ -23,7 +23,7 @@ export default function Navbar() {
     fetch("/api/auth/me")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data?.user) setUser(data.user);
+        setUser(data?.user ?? null);
       })
       .catch(() => {});
   }, [pathname]);
@@ -62,7 +62,7 @@ export default function Navbar() {
               >
                 Browse Cars
               </Link>
-              {user && (
+              {user?.role === "customer" && (
                 <Link
                   href="/bookings"
                   className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
@@ -93,6 +93,8 @@ export default function Navbar() {
             {user ? (
               <div className="relative">
                 <button
+                  aria-label="Account menu"
+                  aria-expanded={profileOpen}
                   onClick={() => setProfileOpen(!profileOpen)}
                   className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors"
                 >
@@ -112,13 +114,13 @@ export default function Navbar() {
                       <p className="text-sm font-medium text-gray-900">{user.firstName} {user.lastName}</p>
                       <p className="text-xs text-gray-500">{user.email}</p>
                     </div>
-                    <Link
+                    {user.role === "customer" && <Link
                       href="/bookings"
                       className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
                       onClick={() => setProfileOpen(false)}
                     >
                       My Bookings
-                    </Link>
+                    </Link>}
                     {user.role === "admin" && (
                       <Link
                         href="/admin"
@@ -156,6 +158,8 @@ export default function Navbar() {
 
             {/* Mobile menu button */}
             <button
+              aria-label="Navigation menu"
+              aria-expanded={menuOpen}
               onClick={() => setMenuOpen(!menuOpen)}
               className="md:hidden p-2 rounded-md text-gray-600 hover:bg-gray-50"
             >
@@ -182,7 +186,7 @@ export default function Navbar() {
             >
               Browse Cars
             </Link>
-            {user && (
+            {user?.role === "customer" && (
               <Link
                 href="/bookings"
                 className="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:bg-gray-50"

@@ -26,6 +26,7 @@ export default function CarsListClient() {
   const [cars, setCars] = useState<Car[]>([]);
   const [loading, setLoading] = useState(true);
   const [location, setLocation] = useState(searchParams.get("location") || "");
+  const [fuel, setFuel] = useState(searchParams.get("fuel") || "");
   const [type, setType] = useState(searchParams.get("type") || "");
   const [startDate, setStartDate] = useState(searchParams.get("startDate") || "");
   const [endDate, setEndDate] = useState(searchParams.get("endDate") || "");
@@ -36,9 +37,11 @@ export default function CarsListClient() {
 
   const today = new Date().toISOString().split("T")[0];
 
-  const fetchCars = async () => {
+  const fetchCars = async (clear = false) => {
     setLoading(true);
     const params = new URLSearchParams();
+    if (!clear) {
+    if (fuel) params.set("fuel", fuel);
     if (location) params.set("location", location);
     if (type) params.set("type", type);
     if (startDate) params.set("startDate", startDate);
@@ -47,6 +50,7 @@ export default function CarsListClient() {
     if (maxPrice) params.set("maxPrice", maxPrice);
     if (search) params.set("search", search);
 
+    }
     try {
       const res = await fetch(`/api/cars?${params.toString()}`);
       const data = await res.json();
@@ -58,7 +62,12 @@ export default function CarsListClient() {
   };
 
   useEffect(() => {
-    fetchCars();
+    const controller = new AbortController();
+    fetch(`/api/cars?${searchParams.toString()}`, { signal: controller.signal })
+      .then(res => res.json()).then(data => setCars(data.cars || []))
+      .catch(() => { if (!controller.signal.aborted) setCars([]); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -70,12 +79,13 @@ export default function CarsListClient() {
   const clearFilters = () => {
     setLocation("");
     setType("");
+    setFuel("");
     setStartDate("");
     setEndDate("");
     setMinPrice("");
     setMaxPrice("");
     setSearch("");
-    setTimeout(fetchCars, 0);
+    void fetchCars(true);
   };
 
   const carTypes = ["sedan", "suv", "sports", "luxury", "compact", "van", "truck", "convertible"];

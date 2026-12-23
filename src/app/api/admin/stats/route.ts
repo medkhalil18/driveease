@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { cars, bookings, users, reviews } from "@/db/schema";
 import { getSession } from "@/lib/auth";
-import { eq, count, sum, and, gte, not } from "drizzle-orm";
+import { eq, count, sum, desc } from "drizzle-orm";
 
 export async function GET() {
   try {
@@ -25,7 +25,7 @@ export async function GET() {
     const [revenueResult] = await db
       .select({ total: sum(bookings.totalPrice) })
       .from(bookings)
-      .where(not(eq(bookings.status, "cancelled")));
+      .where(eq(bookings.status, "completed"));
 
     // Total customers
     const [customersCount] = await db
@@ -37,12 +37,7 @@ export async function GET() {
     const [activeBookings] = await db
       .select({ count: count() })
       .from(bookings)
-      .where(
-        and(
-          not(eq(bookings.status, "cancelled")),
-          not(eq(bookings.status, "completed"))
-        )
-      );
+      .where(eq(bookings.status, "active"));
 
     // Total reviews
     const [reviewsCount] = await db
@@ -67,7 +62,7 @@ export async function GET() {
       .from(bookings)
       .innerJoin(cars, eq(bookings.carId, cars.id))
       .innerJoin(users, eq(bookings.userId, users.id))
-      .orderBy(bookings.createdAt)
+      .orderBy(desc(bookings.createdAt))
       .limit(10);
 
     return NextResponse.json({

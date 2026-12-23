@@ -53,9 +53,18 @@ export default function BookingsClient() {
   };
 
   useEffect(() => {
-    fetchBookings();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter]);
+    const controller = new AbortController();
+    const params = filter ? `?status=${filter}` : "";
+    fetch(`/api/bookings${params}`, { signal: controller.signal })
+      .then(async res => {
+        if (res.status === 401) { router.push("/login"); return null; }
+        return res.json();
+      })
+      .then(data => { if (data) setBookings(data.bookings || []); })
+      .catch(() => { if (!controller.signal.aborted) setBookings([]); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [filter, router]);
 
   const handleCancel = async (bookingId: number) => {
     setCancelingId(bookingId);
